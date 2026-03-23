@@ -1,0 +1,183 @@
+openapi: 3.0.0
+info:
+  title: Blog API
+  version: 1.0.0
+  description: API backend pour gérer un blog simple avec node.js, express et sqlite.
+servers:
+  - url: http://localhost:3000
+    description: Serveur de développement local
+paths:
+  /api/articles:
+    get:
+      summary: Récupérer la liste complète ou filtrée des articles
+      parameters:
+        - in: query
+          name: categorie
+          schema:
+            type: string
+          description: Filtrer par catégorie
+        - in: query
+          name: auteur
+          schema:
+            type: string
+          description: Filtrer par auteur
+        - in: query
+          name: date
+          schema:
+            type: string
+            format: date
+          description: Filtrer par date (YYYY-MM-DD)
+      responses:
+        '200':
+          description: Tableau JSON des articles
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Article'
+        '500':
+          description: Erreur serveur
+    post:
+      summary: Créer un nouvel article
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewArticle'
+      responses:
+        '201':
+          description: Article créé avec succès
+        '400':
+          description: Requête mal formée
+        '500':
+          description: Erreur serveur
+
+  /api/articles/search:
+    get:
+      summary: Rechercher un article par texte
+      parameters:
+        - in: query
+          name: query
+          required: true
+          schema:
+            type: string
+          description: Texte à rechercher dans le titre ou le contenu
+      responses:
+        '200':
+          description: Articles correspondant à la recherche
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Article'
+        '400':
+          description: Paramètre query manquant
+        '500':
+          description: Erreur serveur
+
+  /api/articles/{id}:
+    get:
+      summary: Récupérer un article spécifique
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+          description: ID de l'article
+      responses:
+        '200':
+          description: Informations de l'article
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Article'
+        '404':
+          description: Article non trouvé
+        '500':
+          description: Erreur serveur
+    put:
+      summary: Modifier un article
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+          description: ID de l'article
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewArticle'
+      responses:
+        '200':
+          description: Article modifié avec succès
+        '400':
+          description: Données invalides
+        '404':
+          description: Article non trouvé
+        '500':
+          description: Erreur serveur
+    delete:
+      summary: Supprimer un article
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+          description: ID de l'article
+      responses:
+        '200':
+          description: Article supprimé avec succès
+        '404':
+          description: Article non trouvé
+        '500':
+          description: Erreur serveur
+
+components:
+  schemas:
+    Article:
+      type: object
+      properties:
+        id:
+          type: integer
+        titre:
+          type: string
+        contenu:
+          type: string
+        auteur:
+          type: string
+        date:
+          type: string
+          format: date
+        categorie:
+          type: string
+        tags:
+          type: string
+    NewArticle:
+      type: object
+      required:
+        - titre
+        - contenu
+        - auteur
+      properties:
+        titre:
+          type: string
+        contenu:
+          type: string
+        auteur:
+          type: string
+        date:
+          type: string
+          format: date
+          example: '2026-03-18'
+        categorie:
+          type: string
+        tags:
+          type: string
